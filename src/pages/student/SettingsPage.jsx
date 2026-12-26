@@ -9,6 +9,7 @@ import {  // Import all settings service functions
   updateAppearancePreferences, getLanguagePreference, updateLanguagePreference,
   getEmergencyContact, updateEmergencyContact, getMedicalInfo, updateMedicalInfo
 } from '../../lib/settingsService' // Import from settings service library
+import { supabase } from '../../lib/supabase' // Import Supabase client to clear must_change_password flag after a successful password change
 
 export default function SettingsPage() {
   const { user, profile, refreshProfile } = useAuth()
@@ -149,6 +150,9 @@ export default function SettingsPage() {
       if (error) throw error // Throw error if password change failed
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' }) // Clear password form fields on success
       showMessage('success', 'Password changed successfully!') // Show success message
+      // Clear must_change_password flag in case this account had a dept-head password reset pending
+      await supabase.from('profiles').update({ must_change_password: false }).eq('id', user.id) // Clear the forced-change flag so the student is not intercepted again after a normal password change
+      await refreshProfile() // Refresh auth context so the forced-change gate unlocks immediately if it was active
     } catch (error) { // Catch any errors during password change
       showMessage('error', error.message || 'Failed to change password') // Show error message
     } finally { // Always execute regardless of success or failure

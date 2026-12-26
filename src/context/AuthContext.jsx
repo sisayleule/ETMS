@@ -105,6 +105,7 @@ export function AuthProvider({ children }) { // Define the AuthProvider componen
     isStudent: profile?.role === 'student', // Expose boolean helper indicating if the logged-in user is a student
     isDeptHead: profile?.role === 'departmentHead', // Expose boolean helper indicating if the logged-in user is department head
     isBanned: profile?.account_status === 'banned', // Expose NEW boolean helper indicating if the logged-in user's account is banned using account_status column
+    mustChangePassword: profile?.must_change_password === true, // Expose flag indicating this student must set a new password before using the app — set to true by the reset-student-password Edge Function
   } // Close the value object definition
 
   return ( // Render the JSX provider layout with the authentication values injected
